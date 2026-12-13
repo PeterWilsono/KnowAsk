@@ -38,6 +38,8 @@ def test_autodetect_ignores_corporate_training():
 
 def test_active_packs_merge_and_cache():
     old = domains.active_packs()
+    old_alias = domains.topic_aliases()
+    domains.set_library_aliases({})  # 别让上一条测试学到的别名影响这条
     try:
         domains.set_active({"general", "legal"})
         assert "违约责任" in domains.section_intent()
@@ -46,6 +48,7 @@ def test_active_packs_merge_and_cache():
         assert "违约责任" not in domains.section_intent()
     finally:
         domains.set_active(old)
+        domains.set_library_aliases(old_alias)
 
 
 def test_section_overlap_scores_unlisted_heading():
@@ -150,6 +153,24 @@ def test_learn_aliases_bracket_expansion_and_noise():
     ])
     assert "公司" not in noise and "FD" not in noise
     assert noise.get("安胃宁") == "示例必利"
+
+
+def test_org_abbreviation_is_not_alias():
+    """「公司简称：公司」这种是组织叫法，不能学成产品别名，否则"公司年假"会被带偏。"""
+    learned = domains.learn_aliases_from_texts([
+        ("示例必利片.pdf", "公司简称：公司。商品名：安胃宁，每次 5mg。"),
+    ])
+    assert "公司" not in learned
+    assert learned.get("安胃宁") == "示例必利"
+
+
+def test_route_form_and_book_title_are_not_aliases():
+    """括号里的"口服""《中国药典》"不是产品叫法，学进去会让普通提问跑偏。"""
+    learned = domains.learn_aliases_from_texts([
+        ("示例膦酸片.pdf", "示例膦酸片（口服）每月一次。执行标准《中国药典》收录品种。"),
+    ])
+    assert "口服" not in learned
+    assert "《中国药典》" not in learned
 
 
 def test_page_bonus_isolated_by_document_domain():

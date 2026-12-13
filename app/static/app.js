@@ -130,7 +130,7 @@ $("#about-open").onclick = openAbout;
 $("#about-close").onclick = closeAbout;
 $("#about").onclick = (ev) => { if (ev.target.id === "about") closeAbout(); };
 
-const APP_VERSION = "0.6.22";
+const APP_VERSION = "0.6.23";
 $("#about-ver").textContent = APP_VERSION;
 // 窗口标题带上版本号：覆盖安装后一眼就能看出跑的是不是新版
 document.title = `知问 ${APP_VERSION}`;
@@ -2325,7 +2325,7 @@ window.addEventListener("pywebviewready", setupShellChrome);
 })();
 
 /* ============================================================
-   转格式（0.6.22）
+   转格式（0.6.23）
    交互参考 Filee：文件丢进来 → 松手的位置弹出"格式轮盘" →
    点某个格式就开转。区别是 Filee 是桌面常驻的拖拽工具，
    这里放在页面里，轮盘只列"这批文件真能转的格式"。

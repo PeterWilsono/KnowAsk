@@ -30,7 +30,7 @@ from pathlib import Path
 
 # 版本号：和 app/version.py、installer/knowask.iss 里的必须一致，
 # 有 tests/test_version.py 盯着，改一处忘了别处会直接报错。
-APP_VERSION = "0.6.22"
+APP_VERSION = "0.6.23"
 
 APP_TITLE = "知问"
 APP_TITLE_EN = "KnowAsk"

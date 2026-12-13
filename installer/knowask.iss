@@ -3,7 +3,7 @@
 
 #define AppName "知问"
 #define AppNameEn "KnowAsk"
-#define AppVer "0.6.22"
+#define AppVer "0.6.23"
 #define BuildDir "..\dist\KnowAsk"
 
 [Setup]
@@ -39,7 +39,7 @@ RestartApplications=no
 AppMutex=Local\KnowAsk.Running
 UsePreviousAppDir=yes
 ShowLanguageDialog=no
-VersionInfoVersion=0.6.22.0
+VersionInfoVersion=0.6.23.0
 VersionInfoDescription={#AppName} 安装程序
 VersionInfoProductName={#AppName}
 VersionInfoCompany=KnowAsk

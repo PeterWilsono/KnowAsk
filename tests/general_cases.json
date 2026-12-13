@@ -1,0 +1,22 @@
+[
+  {"id": "G01", "type": "policy", "question": "入职当天要带哪些材料？", "expect_doc": "员工手册", "expect_keywords": ["身份证"], "expect_section": "入职流程"},
+  {"id": "G02", "type": "policy", "question": "年假要怎么申请？", "expect_doc": "员工手册", "expect_keywords": ["提前 3 个工作日"], "expect_section": "年假"},
+  {"id": "G03", "type": "policy", "question": "入职满三年有几天年假？", "expect_doc": "员工手册", "expect_keywords": ["10 天"], "expect_section": "年假"},
+  {"id": "G04", "type": "policy", "question": "周末加班怎么算调休？", "expect_doc": "员工手册", "expect_keywords": ["2 倍"], "expect_section": "加班"},
+  {"id": "G05", "type": "policy", "question": "调休多久之内要用掉？", "expect_doc": "员工手册", "expect_keywords": ["6 个月"], "expect_section": "加班"},
+  {"id": "G06", "type": "policy", "question": "收到 offer 后多久要回复？", "expect_doc": "员工手册", "expect_keywords": ["3 个工作日"], "expect_section": "入职"},
+  {"id": "G07", "type": "finance", "question": "在上海出差住宿一晚最多报多少？", "expect_doc": "差旅报销标准", "expect_keywords": ["600"], "expect_section": "住宿"},
+  {"id": "G08", "type": "finance", "question": "二线城市住宿标准是多少？", "expect_doc": "差旅报销标准", "expect_keywords": ["450"], "expect_section": "住宿"},
+  {"id": "G09", "type": "finance", "question": "出差回来几天内要提交报销？", "expect_doc": "差旅报销标准", "expect_keywords": ["5 个工作日"], "expect_section": "报销"},
+  {"id": "G10", "type": "finance", "question": "发票抬头有什么要求？", "expect_doc": "差旅报销标准", "expect_keywords": ["公司全称"], "expect_section": "报销"},
+  {"id": "G11", "type": "finance", "question": "财务初审要多久？", "expect_doc": "差旅报销标准", "expect_keywords": ["2 个工作日"], "expect_section": "报销"},
+  {"id": "G12", "type": "finance", "question": "可以买公务舱吗？", "expect_doc": "差旅报销标准", "expect_keywords": ["提前审批"], "expect_section": "交通"},
+  {"id": "G13", "type": "product", "question": "整机功耗是多少？", "expect_doc": "产品A技术参数", "expect_keywords": ["45W"], "expect_section": "基本参数"},
+  {"id": "G14", "type": "product", "question": "内存多大？", "expect_doc": "产品A技术参数", "expect_keywords": ["16GB"], "expect_section": "基本参数"},
+  {"id": "G15", "type": "product", "question": "支持哪些操作系统？", "expect_doc": "产品A技术参数", "expect_keywords": ["Ubuntu"], "expect_section": "接口与兼容性"},
+  {"id": "G16", "type": "product", "question": "整机保修几年？", "expect_doc": "产品A技术参数", "expect_keywords": ["2 年"], "expect_section": "售后"},
+  {"id": "G17", "type": "product", "question": "报修后多久响应？", "expect_doc": "产品A技术参数", "expect_keywords": ["48 小时"], "expect_section": "售后"},
+  {"id": "G18", "type": "product", "question": "有几个 USB-C 接口？", "expect_doc": "产品A技术参数", "expect_keywords": ["2 个 USB-C"], "expect_section": "接口"},
+  {"id": "G19", "type": "refuse", "question": "这台设备的屏幕分辨率是多少？", "should_refuse": true},
+  {"id": "G20", "type": "refuse", "question": "公司股票代码是多少？", "should_refuse": true}
+]

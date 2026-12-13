@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-art="off">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知问 0.6.22 · 知识库问答助手</title>
+<script>
+/* 首屏之前就把主题定好，避免打开时先闪一下深色再跳成亮色 */
+(function () {
+  try {
+    var t = localStorage.getItem("knowask_theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    if (localStorage.getItem("knowask_art") === "on") document.documentElement.dataset.art = "ink";
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230E1013'/%3E%3Cpath d='M7 6h6l4 4v8H7z' fill='none' stroke='%23E8A33D' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M13 6v4h4M9.5 14h5' fill='none' stroke='%23E8A33D' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="description" content="本地知识库问答工具：上传任意资料，回答带出处，资料之外不编造。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bands" aria-hidden="true"></div>
+<div class="ink-layer" id="ink-layer" aria-hidden="true">
+  <span class="ink-wash w1"></span>
+  <span class="ink-wash w2"></span>
+  <span class="ink-wash w3"></span>
+  <div class="lotus-bed" id="lotus-bed">
+    <img class="lotus-leaf" src="/art/lotus-leaf.png" alt="" draggable="false">
+    <img class="lotus-flower" src="/art/lotus-flower.png" alt="" draggable="false">
+  </div>
+  <div class="koi-pond" id="koi-pond"></div>
+</div>
+<div class="ink-ripples" id="ink-ripples" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <button id="menu-btn" class="menu-btn" aria-label="会话列表" title="会话列表">
+    <span></span><span></span>
+  </button>
+  <a class="brand" href="#" onclick="return false" title="知问 KnowAsk">
+    <svg class="mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M6 3.5h7l5 5V20.5H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M13 3.5v5h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M9 13h6M9 16.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <span class="wordmark">KnowAsk</span>
+  </a>
+  <nav class="tabs" role="tablist" aria-label="页面">
+    <span class="glider" aria-hidden="true"></span>
+    <button id="tab-chat" class="tab active" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      问答
+    </button>
+    <button id="tab-docs" class="tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 4h6l2 2h6v14H5V4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      知识库
+    </button>
+    <button id="tab-digest" class="tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 6.5h8M4 11h8M4 15.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="15" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 17.4L22 20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      解读
+    </button>
+    <button id="tab-convert" class="tab" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 8h11l-3-3M20 16H9l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      转格式
+    </button>
+  </nav>
+
+  <div class="topbar-right">
+    <div id="mode-badge" class="badge"><i class="led"></i><span class="badge-text"></span></div>
+    <button id="settings-btn" class="gear-btn" aria-label="设置" title="设置大模型">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M19.4 14.6l1.4.8-1.6 2.8-1.5-.7a6.6 6.6 0 0 1-1.7 1l-.2 1.6h-3.2l-.2-1.6a6.6 6.6 0 0 1-1.7-1l-1.5.7L7.6 15.4l1.4-.8a6.6 6.6 0 0 1 0-2l-1.4-.8 1.6-2.8 1.5.7a6.6 6.6 0 0 1 1.7-1l.2-1.6h3.2l.2 1.6a6.6 6.6 0 0 1 1.7 1l1.5-.7 1.6 2.8-1.4.8a6.6 6.6 0 0 1 0 2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <i class="gear-dot" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <!-- 自带外壳打开时才出现：最小化 / 最大化 / 关闭（样式跟界面一套，不是系统那条） -->
+  <div class="win-ctrls" id="win-ctrls" aria-label="窗口控制">
+    <button id="win-min" type="button" title="最小化" aria-label="最小化">
+      <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.1"/></svg>
+    </button>
+    <button id="win-max" type="button" title="最大化" aria-label="最大化">
+      <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+    </button>
+    <button id="win-close" type="button" title="关闭" aria-label="关闭">
+      <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ 问答 ============ -->
+  <section id="page-chat" class="page">
+    <div id="backdrop" class="backdrop" hidden></div>
+    <aside id="sidebar" aria-label="历史会话">
+      <button id="new-chat" class="btn-line new-chat" title="开始新对话">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        新对话
+      </button>
+      <ul id="conv-list"></ul>
+    </aside>
+
+    <div id="chat-area">
+      <div id="messages" aria-live="polite">
+        <div class="empty-hint hero">
+          <h2 class="headline">
+            <span class="line rise" style="--i:0">问，</span>
+            <span class="line rise" style="--i:1">就有出处<em class="dot">。</em></span>
+          </h2>
+          <p class="hero-sub rise" style="--i:2">手册、流程、合同、报表、会议记录，丢进知识库就能问。<br>答案只来自你的文件，每句话都标出处。</p>
+          <div id="hero-examples" class="examples">
+            <button class="example rise" style="--i:3">
+              <span class="ex-text">新员工入职要走哪些流程？</span>
+              <svg class="ex-arrow" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="example rise" style="--i:4">
+              <span class="ex-text">差旅报销的标准和上限是多少？</span>
+              <svg class="ex-arrow" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="example rise" style="--i:5">
+              <span class="ex-text">这份资料里，项目验收由谁负责？</span>
+              <svg class="ex-arrow" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div id="scope-bar" class="scope-bar" hidden>
+          <button type="button" id="scope-toggle" class="scope-trigger" aria-expanded="false"
+            aria-controls="scope-panel" title="限定这次提问在哪些分类里找答案">
+            <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span class="scope-name">范围</span>
+            <span id="scope-summary" class="scope-sum">全部</span>
+            <span id="scope-pip" class="scope-pip">0</span>
+            <svg class="chev" viewBox="0 0 24 24" width="10" height="10" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+
+          <div id="scope-panel" class="scope-panel" hidden role="dialog" aria-label="选择检索范围">
+            <div class="scope-panel-head">
+              <input id="scope-search" class="scope-search" type="text" placeholder="找分类…" aria-label="搜索分类" autocomplete="off">
+              <button id="scope-clear" class="btn-text" type="button">全库</button>
+            </div>
+            <div id="scope-list" class="scope-list" role="group" aria-multiselectable="true"></div>
+            <div class="scope-panel-foot">
+              勾选几个分类 = 只在这些资料里找
+            </div>
+          </div>
+        </div>
+        <form id="chat-form" class="composer">
+          <button type="button" class="info" aria-label="使用须知"
+            title="答案只来自你上传的资料，不联网、不外传；资料里的敏感信息请先脱敏。">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5M12 7.5v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <textarea id="question" rows="1" placeholder="输入问题…" aria-label="输入问题"></textarea>
+          <button type="button" id="mic-btn" class="mic" aria-label="语音输入"
+            title="点一下开始说话，说完再点一下">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button type="submit" id="send-btn" class="send" aria-label="发送" title="发送（Enter）">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 知识库 ============ -->
+  <section id="page-docs" class="page hidden">
+    <div class="docs-panel">
+      <div class="docs-head rise" style="--i:0">
+        <h2 class="headline-sm">知识库</h2>
+        <span id="docs-count" class="docs-count"></span>
+        <div class="docs-head-actions">
+          <button id="fold-all" class="btn-text fold" type="button" title="展开或收起全部分类">展开全部</button>
+          <button id="clear-docs" class="btn-text danger" type="button" title="清空全部文档">清空</button>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone rise" style="--i:1" tabindex="0" role="button"
+        aria-label="上传文档">
+        <input type="file" id="file-input" accept=".txt,.md,.markdown,.docx,.pdf,.pptx,.xlsx,.xlsm,.csv,.png,.jpg,.jpeg,.bmp,.webp,.tif,.tiff" multiple hidden>
+        <svg class="dz-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p class="dz-title">拖入文件，或点击上传</p>
+        <p class="dz-formats" id="dz-formats">PDF · Word · PPT · Excel · CSV · 图片（自动识别文字） · 可多选</p>
+      </div>
+
+      <ul id="upload-queue" class="upload-queue"></ul>
+
+      <div class="cat-row rise" style="--i:2">
+        <label class="cat-label" for="upload-category">归入分类</label>
+        <div class="cat-input-wrap">
+          <input id="upload-category" class="cat-input" type="text"
+            placeholder="不填 = 未分类，可输入新分类" maxlength="64" autocomplete="off"
+            aria-label="上传资料归入哪个分类">
+          <div id="category-suggest" class="cat-suggest" hidden></div>
+        </div>
+        <span class="cat-tip">问答时可按分类限定检索范围</span>
+      </div>
+
+      <div class="docs-actions rise" style="--i:3">
+        <span class="docs-tip">资料只存在本机，不会发到外部。</span>
+      </div>
+
+      <div id="docs-groups" class="docs-groups"></div>
+    </div>
+  </section>
+
+  <!-- ============ 解读 ============ -->
+  <section id="page-digest" class="page hidden">
+    <div class="dg-panel">
+      <div class="dg-head rise" style="--i:0">
+        <div class="dg-titles">
+          <h2 class="headline-sm">解读</h2>
+          <p class="dg-sub">每份资料一张卡片，点开看详细。</p>
+        </div>
+        <div class="dg-head-actions">
+          <button id="dg-parse-all" class="btn-ghost" type="button" title="每份只读一次，内容没变不会重读">解读全部</button>
+          <button id="dg-refresh" class="btn-text" type="button" title="重新拉一遍列表">刷新</button>
+        </div>
+      </div>
+
+      <div id="dg-stats" class="dg-stats rise" style="--i:1"></div>
+
+      <div id="dg-backlog" class="dg-backlog" hidden></div>
+
+      <div class="dg-tools rise" style="--i:2">
+        <label class="dg-search-wrap">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="11" cy="11" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.6 15.6L20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input id="dg-search" class="dg-search" type="text" placeholder="搜文件名、备注、关键词…" aria-label="搜索资料" autocomplete="off">
+        </label>
+        <div id="dg-cats" class="dg-cats" role="group" aria-label="按分类筛选"></div>
+        <div id="dg-sort" class="dg-sort" role="group" aria-label="排序">
+          <button type="button" data-sort="new" class="on">最近上传</button>
+          <button type="button" data-sort="todo">待解读</button>
+          <button type="button" data-sort="name">按名称</button>
+        </div>
+      </div>
+
+      <div id="dg-list" class="dg-grid"></div>
+      <p id="dg-empty" class="dg-empty" hidden></p>
+    </div>
+  </section>
+
+  <!-- 问这份：先挑问题，再去问 -->
+  <div id="dg-ask" class="dialog-backdrop" hidden>
+    <div class="dialog dg-ask" role="dialog" aria-modal="true" aria-labelledby="dg-ask-title">
+      <h3 id="dg-ask-title" class="dlg-title">问这份资料</h3>
+      <p class="dg-ask-sub">挑一个，或者自己写一句</p>
+      <div id="dg-ask-list" class="dg-ask-list"></div>
+      <div class="dg-ask-input">
+        <input id="dg-ask-input" type="text" maxlength="200" placeholder="自己问一个问题…" aria-label="自己的问题">
+        <button id="dg-ask-go" class="btn-primary" type="button">问</button>
+      </div>
+      <div class="dialog-actions">
+        <button id="dg-ask-cancel" class="btn-ghost" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 转格式 ============ -->
+  <section id="page-convert" class="page hidden">
+    <div class="cv-panel">
+      <div class="cv-head rise" style="--i:0">
+        <div class="cv-titles">
+          <h2 class="headline-sm">转格式</h2>
+          <p class="cv-sub">六种格式互相转，字跟原件一致，不会变成方块。</p>
+        </div>
+        <div class="cv-head-actions">
+          <button id="cv-open-dir" class="btn-text" type="button" title="打开成品所在的文件夹">打开文件夹</button>
+          <button id="cv-clear-dir" class="btn-text danger" type="button" title="清空成品文件夹">清空</button>
+        </div>
+      </div>
+
+      <div id="cv-drop" class="cv-drop rise" style="--i:1" tabindex="0" role="button"
+        aria-label="添加要转换的文件">
+        <input type="file" id="cv-file" multiple hidden
+          accept=".doc,.docx,.docm,.rtf,.xls,.xlsx,.xlsm,.csv,.ppt,.pptx,.pptm,.pdf,.png,.jpg,.jpeg,.bmp,.webp,.tif,.tiff,.gif,.txt,.md,.markdown,.log">
+        <span class="cv-drop-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30">
+            <circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.4 3.2"/>
+            <path d="M12 7.6v8.8M8.2 12.6L12 16.4l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <p class="cv-drop-title">把文件拖进来，松手在这里选格式</p>
+        <p class="cv-drop-sub">或者点一下去文件管理器里选 · 一次最多 30 份 · 单份不超过 500MB</p>
+        <p id="cv-kinds" class="cv-kinds">Word · Excel · PPT · PDF · 图片 · TXT / MD</p>
+      </div>
+
+      <div id="cv-batch" class="cv-batch" hidden>
+        <div class="cv-batch-head">
+          <span id="cv-count" class="cv-count"></span>
+          <span class="cv-batch-tip">每份可以单独挑格式；也会按文件类型自动选好</span>
+          <button id="cv-add-more" class="btn-text" type="button">再加文件</button>
+          <button id="cv-reset" class="btn-text" type="button">清空列表</button>
+        </div>
+
+        <ul id="cv-list" class="cv-list"></ul>
+
+        <div class="cv-run">
+          <div class="cv-target">
+            <span class="cv-target-label">整批转成</span>
+            <div id="cv-targets" class="cv-targets" role="radiogroup" aria-label="整批目标格式"></div>
+          </div>
+          <button id="cv-go" class="btn-primary cv-go" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 8h11l-3-3M20 16H9l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            开始转换
+          </button>
+        </div>
+
+        <p class="cv-out">成品会存到 <code id="cv-out-path">安装目录\转格式</code></p>
+      </div>
+
+      <div id="cv-result" class="cv-result" hidden></div>
+
+      <div class="cv-hints rise" style="--i:3">
+        <span>原件不动</span>
+        <span>成品在「转格式」里</span>
+        <span>第一次转 Office 约 10 秒</span>
+        <span>PDF → PPT 文字可改</span>
+        <button id="cv-help" class="btn-text" type="button">说明</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 转格式说明：点「说明」才展开，平时不占版面 -->
+  <div id="cv-help-dlg" class="dialog-backdrop" hidden>
+    <div class="dialog dg-ask" role="dialog" aria-modal="true" aria-labelledby="cv-help-title">
+      <h3 id="cv-help-title" class="dlg-title">转格式怎么转</h3>
+      <div class="dg-prose" style="margin-top:12px">
+        <p><b>用本机 Office 还原排版。</b>字体、表格、图片跟原件一致，原件不改动，成品另存一份在「转格式」。</p>
+        <p><b>第一次会慢一点。</b>要先叫起 Word / Excel / PowerPoint，约 10 秒；同一批后面几份只要几秒。</p>
+        <p><b>PDF 转 PPT 是可编辑文本框。</b>不是整页贴图，转完能直接改字、改字号；扫描件先本机认字再重排，装饰线条和渐变不保留。</p>
+        <p><b>转纯文本用的是本机识别。</b>不联网、不上传。一张图 3~6 秒，难免有错字，合同金额、批号这类数字自己核一遍。</p>
+      </div>
+      <div class="dialog-actions">
+        <button id="cv-help-close" class="btn-ghost" type="button">知道了</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ 设置抽屉 ============ -->
+<div id="sheet-backdrop" class="backdrop" hidden></div>
+<aside id="sheet" class="sheet" aria-label="设置" aria-hidden="true">
+  <div class="sheet-head">
+    <div>
+      <h2 class="sheet-title">连接大模型</h2>
+      <p class="sheet-sub">只填一个 Key，剩下的我们来配</p>
+    </div>
+    <button id="sheet-close" class="icon-btn" type="button" aria-label="关闭设置">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <div class="sheet-body">
+    <section class="field">
+      <div class="field-head"><span class="step">外观</span><span class="field-label">界面</span></div>
+      <div id="theme-grid" class="theme-grid" role="radiogroup" aria-label="界面主题">
+        <button type="button" class="theme-card" data-theme="dark" role="radio" aria-checked="true">
+          <span class="theme-swatch dark"><i class="s1"></i><i class="s2"></i><i class="s3"></i></span>
+          <span class="theme-name">深色 <span class="tick">·当前</span></span>
+        </button>
+        <button type="button" class="theme-card" data-theme="light" role="radio" aria-checked="false">
+          <span class="theme-swatch light"><i class="s1"></i><i class="s2"></i><i class="s3"></i></span>
+          <span class="theme-name">明亮 <span class="tick">·当前</span></span>
+        </button>
+      </div>
+
+      <div class="art-row">
+        <div class="art-copy">
+          <div class="art-title">国风水墨 <span class="seal">实验</span></div>
+          <div class="art-desc">换成宣纸与墨色，鲤鱼在背景里游；鼠标划过有涟漪，鱼会躲开。开启时整屏以水墨配色为准。</div>
+        </div>
+        <button id="art-switch" class="switch" type="button" role="switch"
+          aria-checked="false" aria-label="国风水墨模式"><i></i></button>
+      </div>
+    </section>
+
+    <section class="field">
+      <div class="field-head"><span class="step">01</span><span class="field-label">选服务商</span></div>
+      <div id="provider-grid" class="providers" role="radiogroup" aria-label="服务商"></div>
+    </section>
+
+    <section class="field">
+      <div class="field-head"><span class="step">02</span><span class="field-label">粘贴 API Key</span></div>
+      <div class="key-row">
+        <input id="api-key" class="text-input" type="password" placeholder="粘贴到这里，形如 sk-…"
+          autocomplete="off" spellcheck="false" aria-label="API Key">
+        <button id="key-eye" class="icon-btn eye" type="button" title="显示 / 隐藏" aria-label="显示或隐藏 Key">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+      </div>
+      <p class="field-hint" id="key-hint">Key 只存在这台电脑上，不会上传。</p>
+    </section>
+
+    <section class="field">
+      <div class="field-head"><span class="step">03</span><span class="field-label">选模型</span></div>
+      <div class="select-wrap">
+        <button id="model-select" class="select select-btn" type="button" aria-label="模型" aria-haspopup="listbox"><span class="select-val">选择模型</span></button>
+        <svg class="select-arrow" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <input id="model-custom" class="text-input" hidden placeholder="填模型名，例如 doubao-pro-32k" aria-label="自定义模型名">
+    </section>
+
+    <section class="field">
+      <div class="field-head"><span class="step">04</span><span class="field-label">回答风格</span></div>
+      <div class="seg" id="thinking-seg" role="radiogroup" aria-label="回答风格">
+        <span class="seg-glider" aria-hidden="true"></span>
+        <button type="button" data-v="off" role="radio">快答</button>
+        <button type="button" data-v="auto" role="radio">平衡</button>
+        <button type="button" data-v="deep" role="radio">深思</button>
+      </div>
+      <p class="field-hint" id="thinking-hint">先给结论，直接回答。</p>
+    </section>
+
+    <details class="advanced">
+      <summary>接口地址（一般不用改）</summary>
+      <input id="base-url" class="text-input" placeholder="https://api.xxx.com/v1" aria-label="接口地址">
+      <p class="field-hint">换服务商时会自动填好。只有自建服务才需要手动改。</p>
+    </details>
+
+    <div id="test-result" class="test-result" aria-live="polite"></div>
+  </div>
+
+  <div class="sheet-foot">
+    <button id="test-btn" class="btn-ghost" type="button">测试连接</button>
+    <button id="save-btn" class="btn-primary" type="button">保存并使用</button>
+  </div>
+
+  <div class="about-strip">
+    <button id="about-open" class="about-btn" type="button" aria-haspopup="dialog">
+      <span class="about-seal" aria-hidden="true">知</span>
+      <span class="about-txt">
+        <b>关于知问</b>
+        <i>它是干什么的、怎么用 · 作者：云程</i>
+      </span>
+      <svg class="about-chev" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</aside>
+
+<!-- ============ 关于 ============ -->
+<div id="about" class="about-backdrop" hidden>
+  <div class="about-dlg" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="about-head">
+      <div>
+        <h2 id="about-title" class="about-name">关于知问</h2>
+        <p class="about-sub">KnowAsk · 本地知识库问答 · <span id="about-ver">0.6.22</span></p>
+      </div>
+      <button id="about-close" class="icon-btn" type="button" aria-label="关闭关于">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="about-body">
+      <p class="about-lead">
+        一个装在自己电脑上的问答工具。你把自己的资料丢进「知识库」，
+        然后用大白话提问，它只从你的文件里找答案，每句话都标出是哪份文件、哪一段。
+        不联网查资料，也不会编。
+      </p>
+
+      <h3 class="about-h">三步就能用</h3>
+      <ol class="about-steps">
+        <li><b>放资料</b>　点上面的「知识库」，把文件拖进虚线框里（或者点一下去选）。
+          一次可以选好几个；想归类，就在「归入分类」里填个字，比如「合同」。</li>
+        <li><b>提问</b>　回到「问答」页，在下面输入框里写问题，按回车。
+          不想打字就点右边的麦克风，对着电脑说话就行。</li>
+        <li><b>看出处</b>　回答下面会列出用到的文件和段落，点一下能看原文。
+          答得不对，直接跟它说「不对，重答」。</li>
+      </ol>
+
+      <h3 class="about-h">几个用得上的小开关</h3>
+      <ul class="about-list">
+        <li><b>分类能折叠</b>：知识库页每条分类前面有个「&gt;」，点一下展开或收起；
+          右上角「展开全部 / 收起全部」一键切换。</li>
+        <li><b>只在部分资料里找</b>：问答页左下角「范围」，可以只勾某几个分类或文件。</li>
+        <li><b>换外观</b>：右上角齿轮 → 外观，深色 / 明亮。
+          打开「国风水墨」就变成宣纸，背景有五尾墨鲤在游，鼠标划过去会荡开水波。</li>
+        <li><b>转格式</b>：顶栏第三个标签。把文件丢进去，松手在弹出的圆盘上点一个格式就转；
+          转好的东西存在安装目录的「转格式」文件夹里，原文件一份不动。</li>
+        <li><b>图片也能问</b>：截图、手机拍的文件照、整页是图的扫描件 PDF，直接拖进「知识库」就行。
+          软件会在这台电脑上把图里的字认出来（不联网、不上传），一张图三五秒。
+          认字难免有错，关键数字建议对着原图核一遍。</li>
+        <li><b>回答快慢</b>：齿轮里「回答风格」——快答（最快）、平衡、深思（想得细，稍慢）。</li>
+        <li><b>第一次用要填 Key</b>：齿轮里选服务商，粘一个 API Key，点「测试连接」，
+          变成「连接正常」再点「保存并使用」。</li>
+      </ul>
+
+      <h3 class="about-h">它不会做的事</h3>
+      <ul class="about-list">
+        <li>不会上网搜资料，答案只来自你放进来的文件；</li>
+        <li>文件里没写的东西，它会直说「资料里没提到」，不瞎编；</li>
+        <li>资料只存在这台电脑上，就在 <code id="about-path">安装目录下的「知识库」文件夹</code> 里，不会上传到别处。</li>
+      </ul>
+    </div>
+
+    <div class="about-foot">
+      <p class="about-contact">如有问题请联系作者：<b>云程</b></p>
+      <p class="about-mail">联系方式：<a href="mailto:1206244538@qq.com">1206244538@qq.com</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 确认弹窗 ============ -->
+<div id="dialog" class="dialog-backdrop" hidden>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title">
+    <h3 id="dlg-title" class="dlg-title"></h3>
+    <p id="dlg-text" class="dlg-text"></p>
+    <div class="dialog-actions">
+      <button id="dlg-cancel" class="btn-ghost" type="button">取消</button>
+      <button id="dlg-ok" class="btn-danger" type="button">删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 格式轮盘（松手时在鼠标处弹出） ============ -->
+<div id="cv-wheel" class="cv-wheel-backdrop" hidden>
+  <div id="cv-wheel-box" class="cv-wheel" role="dialog" aria-modal="true" aria-labelledby="cv-wheel-cap">
+    <div class="cv-wheel-hub">
+      <span id="cv-wheel-num" class="cv-wheel-num">1</span>
+      <span class="cv-wheel-cap" id="cv-wheel-cap">份文件</span>
+      <b class="cv-wheel-ask">转成</b>
+    </div>
+    <div id="cv-wheel-slices" class="cv-wheel-slices"></div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts" aria-live="assertive"></div>
+
+<script src="app.js"></script>
+<!-- 作者：云程（这是一份礼物） -->
+</body>
+</html>
+
+

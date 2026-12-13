@@ -1,0 +1,17 @@
+[
+  {"id": "H01", "type": "dose", "question": "安胃平能和红霉素一起吃吗？", "expect_doc": "示例立酮", "expect_section": "禁忌", "expect_keywords": ["红霉素"]},
+  {"id": "H02", "type": "dose", "question": "敏清做皮试前需要停药吗？", "expect_doc": "示例雷定", "expect_section": "注意事项", "expect_keywords": ["48"]},
+  {"id": "H03", "type": "synonym", "question": "安胃宁的主要成分是什么？", "expect_doc": "示例必利", "expect_section": "药品名称", "expect_keywords": ["枸橼酸"]},
+  {"id": "H04", "type": "confusable", "question": "示例通窍颗粒含蔗糖吗，糖尿病人能吃吗？", "expect_doc": "示例通窍", "expect_section": "注意事项", "expect_keywords": ["蔗糖"]},
+  {"id": "H05", "type": "confusable", "question": "示例他定喝果汁有影响吗？", "expect_doc": "示例他定", "expect_section": "用法用量", "expect_keywords": ["果汁"]},
+  {"id": "H06", "type": "section", "question": "示例必利孕妇可以吃吗？", "expect_doc": "示例必利", "expect_section": "孕妇及哺乳期妇女用药", "expect_keywords": ["孕妇"]},
+  {"id": "H07", "type": "confusable", "question": "示例雷定吃了会犯困吗？", "expect_doc": "示例雷定", "expect_section": "不良反应", "expect_keywords": ["嗜睡"]},
+  {"id": "H08", "type": "section", "question": "示例必利吃多久需要复查？", "expect_doc": "示例必利", "expect_section": "注意事项", "expect_keywords": ["2 周"]},
+  {"id": "H09", "type": "dose", "question": "示例立酮会导致泌乳素升高吗？", "expect_doc": "示例立酮", "expect_section": "不良反应", "expect_keywords": ["泌乳素"]},
+  {"id": "H10", "type": "refuse", "question": "示例立酮的英文名是什么？", "expect_doc": null, "should_refuse": true},
+  {"id": "H11", "type": "refuse", "question": "示例通窍颗粒一个疗程吃几天？", "expect_doc": null, "should_refuse": true},
+  {"id": "H12", "type": "refuse", "question": "示例他定是处方药还是非处方药？", "expect_doc": null, "should_refuse": true},
+  {"id": "H13", "type": "refuse", "question": "布洛芬和示例必利能一起吃吗？", "expect_doc": null, "should_refuse": true},
+  {"id": "H14", "type": "followup", "question": "那禁忌呢？", "history": [{"role": "user", "content": "安胃平的心脏风险大吗？"}, {"role": "assistant", "content": "示例立酮有QT间期延长风险。"}], "expect_doc": "示例立酮", "expect_section": "禁忌", "expect_keywords": ["机械性"]},
+  {"id": "H15", "type": "synonym", "question": "有哪些药是治过敏性鼻炎的？", "expect_doc": "示例雷定", "expect_section": "适应症", "expect_keywords": ["过敏性鼻炎"]}
+]

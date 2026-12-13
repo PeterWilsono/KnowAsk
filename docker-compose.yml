@@ -1,11 +1,11 @@
 services:
-  medask:
+  knowask:
     build: .
     ports:
       - "8000:8000"
     env_file: .env
     environment:
-      - DATABASE_URL=sqlite:////srv/medask/data/medask.db
+      - DATABASE_URL=sqlite:////srv/knowask/data/medask.db
     volumes:
-      - ./data:/srv/medask/data
+      - ./data:/srv/knowask/data
     restart: unless-stopped

@@ -1,5 +1,5 @@
 ; 知问 KnowAsk 安装程序
-; 设计原则：给不懂电脑的人用——默认装 D 盘、界面全中文、只有 4 步、装完直接打开。
+; 设计原则：给不懂电脑的人用——默认装当前用户的程序目录、界面全中文、只有 4 步、装完直接打开。
 
 #define AppName "知问"
 #define AppNameEn "KnowAsk"
@@ -12,9 +12,11 @@ AppName={#AppName}
 AppVersion={#AppVer}
 AppVerName={#AppName} {#AppVer}
 AppPublisher=KnowAsk
-AppPublisherURL=https://github.com/
-AppSupportURL=https://github.com/
-DefaultDirName=D:\KnowAsk
+AppPublisherURL=https://github.com/PeterWilsono/KnowAsk
+AppSupportURL=https://github.com/PeterWilsono/KnowAsk
+; {autopf} 在"不需要管理员权限"模式下解析到当前用户的程序目录，
+; 别人机器上没有 D 盘也不会弹提醒；老用户覆盖安装仍落在原目录（UsePreviousAppDir）
+DefaultDirName={autopf}\KnowAsk
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 ; 每次都让用户看到"装在哪"：默认 auto 会在升级时悄悄隐藏这一页
@@ -68,10 +70,10 @@ BrowseDialogTitle=选择文件夹
 BrowseDialogLabel=在下面选择一个文件夹，然后点"确定"。
 ClickNext=点"下一步"继续，或点"取消"退出安装。
 WelcomeLabel1=欢迎安装 {#AppName} KnowAsk
-WelcomeLabel2=接下来会把「{#AppName}」装到你的电脑上。%n%n装好之后，桌面会出现一个「{#AppName}」图标，双击就能用。%n%n建议装在 D 盘（默认就是），不要把程序放到 C 盘——C 盘塞满会让整台电脑变慢。%n%n继续之前，建议先关掉其他正在运行的程序。
+WelcomeLabel2=接下来会把「{#AppName}」装到你的电脑上。%n%n装好之后，桌面会出现一个「{#AppName}」图标，双击就能用。%n%n默认装在当前用户的程序目录；想装到别的盘，下一步点"浏览"换位置即可。%n%n继续之前，建议先关掉其他正在运行的程序。
 SelectDirDesc={#AppName} 装在哪里？
 SelectDirLabel3=安装程序会把「{#AppName}」装到下面这个文件夹。
-SelectDirBrowseLabel=直接点"下一步"就用这个位置；想换地方（比如换成 D 盘），点"浏览"。
+SelectDirBrowseLabel=直接点"下一步"就用这个位置；想换到别的盘，点"浏览"。
 DiskSpaceMBLabel=这个位置至少需要 [mb] MB 空间。
 DiskSpaceWarningTitle=磁盘空间不够
 DiskSpaceWarning=这个位置只剩 %2 KB 空间，装完需要 %1 KB。%n%n还要继续吗？
@@ -87,7 +89,7 @@ FinishedHeadingLabel={#AppName} 装好了
 FinishedLabel=点"完成"就能打开「{#AppName}」。%n%n以后想再打开，双击桌面上的「{#AppName}」图标就行。%n%n你上传的资料会按分类保存在安装目录下的「知识库」文件夹里，随时可以备份或拷走。
 ExitSetupTitle=退出安装
 ExitSetupMessage=安装还没完成。现在退出的话，程序不会装到电脑上。%n%n确定要退出吗？
-ErrorCreatingDir=创建文件夹失败：%1%n%n可能是这个位置没有写入权限，换一个位置（比如 D 盘）再试。
+ErrorCreatingDir=创建文件夹失败：%1%n%n可能是这个位置没有写入权限，换一个位置（比如 D 盘或其他非系统盘）再试。
 ErrorCloseApplications=有程序正在使用需要更新的文件。请先手动关掉「{#AppName}」，再点"确定"继续。
 ErrorExecutingProgram=无法打开程序：%n%1
 UninstallAppRunningError=「{#AppName}」现在正在运行。%n%n请先关掉它的窗口，再点"确定"继续卸载，或点"取消"退出。
@@ -129,34 +131,6 @@ begin
   Result := True;
 end;
 
-function FirstNonSystemDrive: String;
-var
-  I: Integer;
-begin
-  Result := '';
-  for I := Ord('D') to Ord('Z') do
-    if DirExists(Chr(I) + ':\') then
-    begin
-      Result := Chr(I);
-      Exit;
-    end;
-end;
-
-procedure InitializeWizard;
-var
-  Drive: String;
-begin
-  { 只有"还是默认的 D:\KnowAsk，但这台机器根本没有 D 盘"时才换地方。
-    升级安装（值来自上次记录）和命令行 /DIR 指定都不该被覆盖。 }
-  if Copy(Uppercase(WizardDirValue), 1, 3) <> 'D:\' then Exit;
-  if DirExists(ExtractFileDrive(WizardDirValue) + '\') then Exit;
-  Drive := FirstNonSystemDrive;
-  if Drive <> '' then
-    WizardForm.DirEdit.Text := Drive + ':\KnowAsk'
-  else
-    WizardForm.DirEdit.Text := ExpandConstant('{localappdata}\Programs\KnowAsk');
-end;
-
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
   Dir: String;
@@ -165,12 +139,24 @@ begin
   if CurPageID = wpSelectDir then
   begin
     Dir := Uppercase(WizardDirValue);
-    if Copy(Dir, 1, 2) = 'C:' then
-      if MsgBox('你选的是 C 盘。' + #13#10 + #13#10 +
-                'C 盘是系统盘，装在这里会占系统空间；C 盘越满，电脑越容易变慢。' + #13#10 +
-                '建议点"否"，回去把位置改成 D 盘（例如 D:\KnowAsk）。' + #13#10 + #13#10 +
-                '确定要装在 C 盘吗？', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDNO then
+  { 只在"直接装到 C 盘根目录下的一级文件夹"时才提醒——默认位置在 AppData 里，
+
+    那也是 C 盘，不该每次安装都弹这一下。 }
+
+  if Copy(Dir, 1, 3) = 'C:\' then
+
+    if Pos('\', Copy(Dir, 4, Length(Dir) - 3)) = 0 then
+
+      if MsgBox('你把安装位置选在了 C 盘根目录下。' + #13#10 + #13#10 +
+
+                '这个位置往往需要管理员权限，也不方便备份。' + #13#10 +
+
+                '建议点"否"，改回默认位置，或换到其他盘（例如 D:\KnowAsk）。' + #13#10 + #13#10 +
+
+                '确定要装在这里吗？', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDNO then
+
         Result := False;
+
   end;
 end;
 

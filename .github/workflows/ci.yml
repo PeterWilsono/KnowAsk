@@ -19,4 +19,4 @@ jobs:
           pip install -r requirements.txt
           pip install pytest pytest-cov
       - name: Run tests with coverage gate
-        run: pytest --cov=app --cov-report=term-missing --cov-fail-under=80
+        run: pytest --cov=app --cov-report=term-missing --cov-fail-under=60

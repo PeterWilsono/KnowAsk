@@ -1,0 +1,29 @@
+# 直接依赖的精确版本锁 —— 生成于 2026-12-13，对应 0.6.22 通过全部 165 条测试的环境。
+#
+# 用法：想复现"作者跑测试时那套版本"，用这份；
+#      pip install -r requirements.lock
+# 想跟着上游拿最新修复，用 requirements.txt（全是 >=）。
+#
+# 只锁直接依赖，不锁传递依赖。要连传递依赖一起锁，在干净虚拟环境里跑：
+#     pip install -r requirements.txt && pip freeze > requirements.lock
+fastapi==0.165.0
+uvicorn==0.55.0
+sqlalchemy==2.1.9
+httpx==0.29.0
+python-multipart==0.0.34
+python-docx==1.2.0
+python-pptx==1.0.2
+openpyxl==3.1.5
+pypdf==7.2.0
+jieba==0.42.1
+numpy==2.4.6
+python-dotenv==1.2.4
+pydantic==2.14.4
+starlette==1.10.0
+pillow==13.0.0
+pymupdf==1.26.4
+lxml==6.2.1
+rapidocr-onnxruntime==1.4.4
+opencv-python==5.1.0.95
+pywin32==312; sys_platform == "win32"
+pywebview==6.2.1; sys_platform == "win32"

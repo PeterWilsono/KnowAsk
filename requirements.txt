@@ -10,6 +10,17 @@ pypdf>=4.0
 jieba>=0.42
 numpy>=1.26
 python-dotenv>=1.0
+# fastapi 的底座，代码里直接 import（BaseModel / run_in_threadpool），显式声明避免版本漂移
+pydantic>=2.0
+starlette>=0.37
+# PNG 锦鲤/荷花渲染、图片水印与裁剪
+pillow>=10.0
+# 转格式：PDF 读取与生成、pptx 快路径解析
+pymupdf>=1.24
+lxml>=5.0
 # 图片文字识别（本地 ONNX 推理，模型随包分发）
 rapidocr-onnxruntime>=1.4
 opencv-python>=4.10
+# 仅 Windows：自带窗口（launcher.py）与 Office COM 转换
+pywin32>=306; sys_platform == "win32"
+pywebview>=5.0; sys_platform == "win32"

@@ -19,10 +19,12 @@ pytest -q
 
 ## 提交前请自查
 
-1. `pytest -q` 全绿（当前 146 条）。
-2. 没有把 `data/`、`知识库/`、`.env`、`settings.json` 加进提交：`git status` 看一眼。
-3. 没有硬编码 Key、内网地址、个人路径（`C:\Users\你的名字`）。
-4. 改版本号的话，五处要一起改：`app/version.py`、`launcher.py`、`app/static/app.js`、`index.html`、`installer/knowask.iss`，`tests/test_version.py` 会盯。
+1. `pytest -q` 全绿（当前 165 条）。
+2. `python scripts/check_secrets.py` 输出"没发现 Key、个人路径、内网地址"（有问题退出码 1，可挂 pre-commit）。
+3. 没有把 `data/`、`知识库/`、`.env`、`settings.json` 加进提交：`git status` 看一眼。
+4. 没有硬编码 Key、内网地址、个人路径（`C:\Users\你的名字`）。
+5. 改版本号的话，五处要一起改：`app/version.py`、`launcher.py`、`app/static/app.js`、`index.html`、`installer/knowask.iss`，`tests/test_version.py` 会盯。
+6. 动了依赖就顺手更新 `requirements.lock`（见文件头注释里的两条命令）。
 
 ## 代码风格
 

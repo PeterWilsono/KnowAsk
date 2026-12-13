@@ -71,6 +71,8 @@ class Settings:
     app_name_en: str = field(default_factory=lambda: _env("APP_NAME_EN", "KnowAsk"))
 
     # 存储：默认本地 SQLite，改 DATABASE_URL 即可切 MySQL
+    # 库文件名保留 medask.db：老用户升级后要能接着读原来的资料库，改名等于丢数据
+    # 库文件名保留 medask.db：老用户升级后要能接着读原来的资料库，改名等于丢数据
     database_url: str = field(default_factory=lambda: _env("DATABASE_URL", f"sqlite:///{(_default_data_dir() / 'medask.db').as_posix()}"))
     data_dir: Path = field(default_factory=_default_data_dir)
     # 知识库文件夹：用户自己的资料在这里，每个分类一个子目录

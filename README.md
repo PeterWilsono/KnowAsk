@@ -141,7 +141,7 @@ RERANK_MODEL=BAAI/bge-reranker-v2-m3
 
 ## 前端设计
 
-「琥珀终端 Amber Terminal」：近黑底 + 琥珀信号色，顶部琥珀光带氛围，Space Grotesk 标题 + JetBrains Mono 数据标签（离线自动回退系统字体），纸张 Logo、LED 状态灯、样本玻片式出处卡片。对标 Darknode（SOTD，双色克制）与 Ornn（黑底琥珀光带终端感）。
+「琥珀终端 Amber Terminal」：近黑底 + 琥珀信号色，顶部琥珀光带氛围，标题与数据标签用 Space Grotesk / JetBrains Mono 的字形栈（不引外链，没装就回退系统字体），纸张 Logo、LED 状态灯、样本玻片式出处卡片。对标 Darknode（SOTD，双色克制）与 Ornn（黑底琥珀光带终端感）。
 
 **速度预算**：所有交互反馈 ≤160ms，入场 ≤180ms（交错间隔 35ms）；仅 LED 呼吸、流式光标等环境动画允许长周期。全部支持 `prefers-reduced-motion` 静态降级。
 
@@ -226,7 +226,7 @@ docker compose up -d --build
 | GET | /api/documents/formats | 支持的文件格式与大小限制 |
 | DELETE | /api/documents/{id} | 删除单份文档并同步移除索引 |
 | DELETE | /api/documents | 清空知识库（前端二次确认） |
-| POST | /api/documents/seed | 载入 `data/seeds/` 下的示例（发布包为空，返回 `{"loaded": []}`） |
+| POST | /api/documents/seed | 载入 `data/seeds/` 下的示例（仓库不自带语料，返回 `{"loaded": []}`） |
 | GET | /api/settings | 读取设置（Key 只返回掩码）+ 服务商清单 |
 | PUT | /api/settings | 保存设置并热生效，不需要重启 |
 | POST | /api/settings/test | 保存前试连通性（1 token） |
@@ -256,7 +256,7 @@ docker compose up -d --build
 
 MIT 许可，见 `LICENSE`。改、用、商用都可以，保留版权声明即可。
 
-- 想参与开发：看 `CONTRIBUTING.md`（怎么跑起来、提交前四项自查）。
+- 想参与开发：看 `CONTRIBUTING.md`（怎么跑起来、提交前怎么自查）。
 - 发现安全问题：先看 `SECURITY.md`，别在公开 Issue 里贴 Key 或真实资料。
 - 提交前自查：`python scripts/check_secrets.py`，扫 Key、个人路径、内网地址。
 

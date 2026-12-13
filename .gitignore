@@ -1,0 +1,53 @@
+# 用户数据与密钥：绝不入库
+data/
+知识库/
+转格式/
+程序数据/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+settings.json
+.env
+.env.*
+!.env.example
+server.log
+程序日志.txt
+运行状态.json
+
+# 构建产物（体积大、可重建）
+build/
+dist/
+release/
+installer/Output/
+installer/*.exe
+*.zip
+!docs/*.zip
+
+# 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.venv/
+venv/
+env/
+node_modules/
+
+# 编辑器与系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 临时文件
+*.log
+*.tmp
+*.bak
+~$*

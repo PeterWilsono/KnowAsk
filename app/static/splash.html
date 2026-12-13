@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知问 · 正在启动</title>
+<style>
+  :root{
+    --bg0:#0E1013; --text:#E9E6DE; --muted:#8A9199; --dim:#5C646D;
+    --amber:#E8A33D; --amber-hi:#FFC46B; --err:#E06C5A; --line:#22272D;
+    --mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+    --sans:"PingFang SC","Microsoft YaHei","Helvetica Neue",system-ui,sans-serif;
+    --ease:cubic-bezier(.3,.7,.4,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg0); color:var(--text); font-family:var(--sans);
+    display:grid; place-items:center; overflow:hidden; font-variant-numeric:tabular-nums;
+  }
+  .bands{
+    position:fixed; inset:0 0 auto 0; height:52vh; pointer-events:none;
+    background:repeating-linear-gradient(90deg,
+      rgba(232,163,61,.06) 0 2px, transparent 2px 9px,
+      rgba(232,163,61,.03) 9px 11px, transparent 11px 26px);
+    -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9),transparent);
+    mask-image:linear-gradient(180deg,rgba(0,0,0,.9),transparent);
+    animation:breathe 7s ease-in-out infinite alternate;
+  }
+  @keyframes breathe{to{opacity:.5}}
+  .glow{
+    position:fixed; width:620px; height:620px; border-radius:50%;
+    background:radial-gradient(circle,rgba(232,163,61,.13),transparent 62%);
+    filter:blur(6px); pointer-events:none; animation:float 9s ease-in-out infinite alternate;
+  }
+  @keyframes float{to{transform:translate3d(24px,-28px,0) scale(1.06)}}
+  main{position:relative; z-index:2; width:min(620px,100%); padding:0 24px}
+
+  .mark{width:clamp(44px,6.5vmin,70px); height:clamp(44px,6.5vmin,70px); margin:0 auto clamp(22px,3.2vmin,34px); position:relative}
+  .mark::before,.mark::after{content:""; position:absolute; inset:0; border-radius:12px; border:1.5px solid var(--amber)}
+  .mark::before{opacity:.28; animation:pulse 2.4s var(--ease) infinite}
+  .mark::after{inset:9px; border-radius:8px; opacity:.85; animation:pulse 2.4s var(--ease) infinite .5s}
+  @keyframes pulse{0%{transform:scale(.94);opacity:.2}55%{opacity:.9}100%{transform:scale(1.04);opacity:.2}}
+
+  .kicker{font-family:var(--mono); font-size:clamp(11px,1.6vmin,15px); letter-spacing:.26em; text-transform:uppercase; color:var(--dim); margin-bottom:12px; text-align:center}
+  h1{font-family:"Space Grotesk",var(--sans); font-size:clamp(31px,4vmin,48px); font-weight:600; letter-spacing:.02em; line-height:1.15; text-align:center}
+  h1 em{font-style:normal; color:var(--amber)}
+
+  /* 进度条：底层有一条一直在流的斜纹，哪怕系统卡一下也在动 */
+  .track{
+    position:relative; margin:26px auto 0; width:100%; height:clamp(3px,.55vmin,6px); border-radius:3px;
+    background:#1B2026; overflow:hidden;
+  }
+  .fill{
+    position:absolute; inset:0 auto 0 0; width:6%; border-radius:3px;
+    background:linear-gradient(90deg,var(--amber),var(--amber-hi));
+    transition:width .6s linear;
+  }
+  .shine{
+    position:absolute; top:0; bottom:0; width:40%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+    animation:sweep 1.5s linear infinite;
+  }
+  @keyframes sweep{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+
+  .status{margin-top:13px; display:flex; align-items:center; justify-content:center; gap:8px; font-size:clamp(13px,1.9vmin,18px); min-height:20px}
+  .dot{width:6px; height:6px; border-radius:50%; background:var(--amber); animation:blink 1.1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.15}}
+
+  /* 滚动的小行：像安装程序那样一行行往下走，让用户看见"它在干活" */
+  .feed{
+    margin:18px auto 0; width:100%; max-width:clamp(400px,42vmin,560px); height:clamp(74px,9vmin,104px); overflow:hidden;
+    font-family:var(--mono); font-size:clamp(11.5px,1.7vmin,16px); line-height:1.9; color:var(--dim); text-align:left;
+  }
+  .feed li{list-style:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:0; animation:in .3s var(--ease) forwards}
+  .feed li.ok{color:var(--muted)}
+  .feed li.ok::before{content:"✓ "; color:var(--amber)}
+  .feed li.now{color:var(--text)}
+  .feed li.now::before{content:"· "; color:var(--amber)}
+  @keyframes in{to{opacity:1}}
+
+  .secs{margin-top:14px; font-family:var(--mono); font-size:clamp(11px,1.5vmin,14px); color:var(--dim); text-align:center}
+  .secs b{color:var(--muted); font-weight:500}
+  .tip{margin-top:6px; font-size:clamp(11.5px,1.7vmin,15px); color:var(--dim); text-align:center; line-height:1.7}
+  .tip.warn{color:var(--muted)}
+  .retry{
+    margin:16px auto 0; display:none; font-family:var(--sans); font-size:clamp(13px,1.8vmin,16px); color:var(--bg0);
+    background:var(--amber); border:0; border-radius:8px; padding:9px 20px; cursor:pointer;
+  }
+  .retry:hover{background:var(--amber-hi)}
+  body.error .retry{display:block}
+  body.error .dot{background:var(--err); animation:none}
+  body.error .status{color:var(--err)}
+  body.done{animation:fade .22s var(--ease) forwards}
+  @keyframes fade{to{opacity:0}}
+</style>
+</head>
+<body>
+<div class="bands"></div>
+<div class="glow"></div>
+<main>
+  <div class="mark"></div>
+  <div class="kicker">KnowAsk · Local RAG</div>
+  <h1>知问 <em>KnowAsk</em></h1>
+
+  <div class="track"><div class="fill" id="fill"></div><div class="shine"></div></div>
+  <div class="status"><span class="dot"></span><span id="msg">正在启动本地服务</span></div>
+
+  <ul class="feed" id="feed"></ul>
+
+  <div class="secs">已经等了 <b id="secs">0.0</b> 秒</div>
+  <p class="tip" id="tip">第一次打开会慢一点，转圈顿一下也正常，别关窗口。</p>
+
+  <button class="retry" id="retry" type="button">再试一次</button>
+</main>
+<script>
+(function(){
+  var port = new URLSearchParams(location.search).get('p') || '8000';
+  var base = 'http://127.0.0.1:' + port;
+  var msg = document.getElementById('msg');
+  var fill = document.getElementById('fill');
+  var secsEl = document.getElementById('secs');
+  var tip = document.getElementById('tip');
+  var feed = document.getElementById('feed');
+  var started = Date.now();
+  var done = false;
+  var shown = 0;          // 已经写进滚动区的行数
+
+  // 启动时要做的几件事：按顺序出现，最后一行一直转，直到服务起来
+  var STEPS = [
+    '检查 程序数据\\medask.db',
+    '读取 知识库 里的资料索引',
+    '载入中文分词词典',
+    '准备界面资源',
+    '打开本地服务窗口'
+  ];
+
+  function elapsed(){ return (Date.now() - started) / 1000; }
+
+  function addLine(text, cls){
+    var li = document.createElement('li');
+    li.className = cls;
+    li.textContent = text;
+    feed.appendChild(li);
+    while (feed.children.length > 4) feed.removeChild(feed.firstChild);
+  }
+
+  function step(){
+    if (shown === 0) { addLine(STEPS[0], 'now'); shown = 1; return; }
+    // 先把上一行标成完成，再写下一行
+    var last = feed.lastElementChild;
+    if (last) { last.className = 'ok'; }
+    var text = STEPS[shown] || '等待服务就绪…';
+    addLine(text, 'now');
+    shown += 1;
+  }
+
+  function paint(){
+    var t = elapsed();
+    secsEl.textContent = t.toFixed(1);
+    // 进度条：前 3 秒 6%→45%，之后慢慢爬到 94%，永远不到 100%
+    var pct = t < 3 ? 6 + (t / 3) * 39 : Math.min(94, 45 + (t - 3) * 2.2);
+    fill.style.width = pct.toFixed(1) + '%';
+
+    if (t > 40 && !document.body.classList.contains('error')) {
+      tip.classList.add('warn');
+      tip.textContent = '已经 ' + Math.round(t) + ' 秒了，老电脑第一次要更久，还在读，别关窗口。';
+    }
+  }
+
+  function go(){
+    if (done) return;
+    done = true;
+    fill.style.width = '100%';
+    msg.textContent = '好了，正在打开';
+    document.body.classList.add('done');
+    setTimeout(function(){ location.replace(base + '/'); }, 170);
+  }
+
+  function probe(){
+    if (done) return;
+    paint();
+    // no-cors 只判断"通不通"，不读内容，所以不会触发跨域报错
+    fetch(base + '/api/health', {mode:'no-cors', cache:'no-store'})
+      .then(go)
+      .catch(function(){
+        fetch(base + '/', {mode:'no-cors', cache:'no-store'}).then(go).catch(function(){
+          // 等多久都不放弃：慢电脑真的可能超过一分钟，绝不能自己判定失败
+          if (elapsed() > 180) {
+            document.body.classList.add('error');
+            msg.textContent = '服务还没起来，可以再试一次';
+            tip.textContent = '日志在 安装目录\\程序数据\\程序日志.txt，发给开发者能看出卡在哪。';
+          }
+          setTimeout(probe, 240);
+        });
+      });
+  }
+
+  document.getElementById('retry').addEventListener('click', function(){
+    document.body.classList.remove('error');
+    tip.classList.remove('warn');
+    tip.textContent = '第一次打开会慢一点，转圈顿一下也正常，别关窗口。';
+    started = Date.now(); shown = 0; feed.innerHTML = '';
+    msg.textContent = '正在重新连接';
+    done = false;
+    step(); paint(); probe();
+  });
+
+  step();
+  paint();
+  setInterval(function(){ step(); }, 1800);
+  setInterval(paint, 120);
+  setTimeout(probe, 200);
+})();
+</script>
+</body>
+</html>

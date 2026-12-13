@@ -1,0 +1,17 @@
+[
+  {"id": "H01", "type": "value", "question": "单次预估费用超过多少要总经理审批？", "expect_doc": "差旅报销标准", "expect_section": "出差审批", "expect_keywords": ["5000"]},
+  {"id": "H02", "type": "value", "question": "自驾出差每公里按多少钱算？", "expect_doc": "差旅报销标准", "expect_section": "交通", "expect_keywords": ["1.2"]},
+  {"id": "H03", "type": "value", "question": "普通岗位试用期几个月？", "expect_doc": "员工手册", "expect_section": "试用期", "expect_keywords": ["3 个月"]},
+  {"id": "H04", "type": "synonym", "question": "病假超过三天要找谁批？", "expect_doc": "员工手册", "expect_section": "请假", "expect_keywords": ["人事"]},
+  {"id": "H05", "type": "synonym", "question": "离职要提前多久说？", "expect_doc": "员工手册", "expect_section": "离职", "expect_keywords": ["30 日"]},
+  {"id": "H06", "type": "confusable", "question": "产品A最多能同时驱动几台 4K 显示器？", "expect_doc": "产品A技术参数", "expect_section": "接口与兼容性", "expect_keywords": ["2 台"]},
+  {"id": "H07", "type": "confusable", "question": "产品B的工作温度上限是多少？", "expect_doc": "产品B技术参数", "expect_section": "工作环境", "expect_keywords": ["35"]},
+  {"id": "H08", "type": "section", "question": "验收不通过要怎么办？", "expect_doc": "项目验收规范", "expect_section": "不通过的处理", "expect_keywords": ["5 个工作日"]},
+  {"id": "H09", "type": "section", "question": "验收材料要保存几年？", "expect_doc": "项目验收规范", "expect_section": "归档", "expect_keywords": ["5 年"]},
+  {"id": "H10", "type": "refuse", "question": "飞书审批流程怎么配置？", "expect_doc": null, "should_refuse": true},
+  {"id": "H11", "type": "refuse", "question": "企业微信怎么设自动回复？", "expect_doc": null, "should_refuse": true},
+  {"id": "H12", "type": "refuse", "question": "腾讯文档怎么设置权限？", "expect_doc": null, "should_refuse": true},
+  {"id": "H13", "type": "followup", "question": "那住宿标准呢？", "history": [{"role": "user", "content": "出差审批要谁签字？"}, {"role": "assistant", "content": "部门负责人审批，超过 5000 元要总经理审批。"}], "expect_doc": "差旅报销标准", "expect_section": "住宿", "expect_keywords": ["600"]},
+  {"id": "H14", "type": "synonym", "question": "酒店一晚最多报多少？", "expect_doc": "差旅报销标准", "expect_section": "住宿", "expect_keywords": ["600"]},
+  {"id": "H15", "type": "section", "question": "餐补什么情况下会减半？", "expect_doc": "差旅报销标准", "expect_section": "餐补", "expect_keywords": ["减半"]}
+]
